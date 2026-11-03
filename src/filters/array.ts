@@ -1,4 +1,5 @@
 import { toArray, argumentsToValue, toValue, stringify, caseInsensitiveCompare, orderedCompare, isArray, isNil, isArrayLike, isNumber, readArrayElement, readSize, toEnumerable, advanceCodePoints, codePointLength } from '../util'
+import { LiquidFloat } from '../util/liquid-float'
 import { arrayIncludes, equals, evalToken, isTruthy } from '../render'
 import { Value, FilterImpl } from '../template'
 import { Tokenizer } from '../parser'
@@ -47,6 +48,7 @@ export function * sort_natural<T> (this: FilterImpl, arr: T[], property?: string
 }
 
 export const size = (v: any) => {
+  if (v instanceof LiquidFloat) return 0
   const size = isNil(v) ? 0 : readSize(v)
   return isNumber(size) ? size : 0
 }
