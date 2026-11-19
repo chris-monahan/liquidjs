@@ -186,6 +186,9 @@ describe('util/strftime', function () {
       expect(t(new TestDate('2024-12-30 12:00:00'), '%G %g %V')).toBe('2025 25 01')
       expect(t(new TestDate('2020-12-31 12:00:00'), '%G %g %V')).toBe('2020 20 53')
     })
+    it('should format %v as VMS date', function () {
+      expect(t(new TestDate('2020-06-05 14:30:45'), '%v')).toBe(' 5-JUN-2020')
+    })
   })
 
   describe('Time zone', () => {
