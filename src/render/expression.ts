@@ -1,45 +1,134 @@
 import { QuotedToken, RangeToken, OperatorToken, Token, PropertyAccessToken, OperatorType, operatorTypes, FilteredValueToken } from '../tokens'
-import { isRangeToken, isPropertyAccessToken, isFilteredValueToken, isNumberToken, UndefinedVariableError, range, isOperatorToken, assert, toValue, isPromise, isIterator } from '../util'
+import { isRangeToken, isPropertyAccessToken, isFilteredValueToken, isNumberToken, UndefinedVariableError, range, isOperatorToken, assert, LiquidRuntimeError, toValue, isPromise, isIterator } from '../util'
 import type { Context } from '../context'
 import type { UnaryOperatorHandler } from '../render'
+import { isTruthy } from './boolean'
 import { Drop } from '../drop'
 import { Filter } from '../template/filter'
 
+interface Clause {
+  postfix: Token[];
+  unknownOperator?: string;
+  nextOp?: 'and' | 'or';
+}
+
+function detectUnknownOperator (tokens: Token[]): string | undefined {
+  let prevOperand = false
+  for (const token of tokens) {
+    if (isOperatorToken(token) && operatorTypes[token.operator] !== OperatorType.Unary) {
+      prevOperand = false
+    } else if (isOperatorToken(token)) {
+      if (prevOperand) return token.getText()
+      prevOperand = false
+    } else {
+      if (prevOperand) return token.getText()
+      prevOperand = true
+    }
+  }
+  return undefined
+}
+
+function buildClauses (tokens: Token[]): Clause[] {
+  const clauses: Clause[] = []
+  let current: Token[] = []
+  for (const token of tokens) {
+    if (isOperatorToken(token) && (token.operator === 'and' || token.operator === 'or')) {
+      clauses.push({
+        postfix: [...toPostfix(current)],
+        unknownOperator: detectUnknownOperator(current),
+        nextOp: token.operator
+      })
+      current = []
+    } else {
+      current.push(token)
+    }
+  }
+  clauses.push({
+    postfix: [...toPostfix(current)],
+    unknownOperator: detectUnknownOperator(current)
+  })
+  return clauses
+}
+
+function evalStep (token: Token, operands: any[], ctx: Context, lenient?: boolean): unknown {
+  if (!isOperatorToken(token)) return evalToken(token, ctx, lenient)
+  const r = operands.pop()
+  if (operatorTypes[token.operator] === OperatorType.Unary) {
+    return (ctx.opts.operators[token.operator] as UnaryOperatorHandler)(r, ctx)
+  }
+  const l = operands.pop()
+  return ctx.opts.operators[token.operator](l, r, ctx)
+}
+
+function * resumePostfix (pending: unknown, postfix: Token[], operands: any[], start: number, ctx: Context, lenient?: boolean): Generator<unknown, unknown, unknown> {
+  operands.push(yield pending)
+  for (let i = start; i < postfix.length; i++) {
+    operands.push(yield evalStep(postfix[i], operands, ctx, lenient))
+  }
+  return operands[0]
+}
+
+function evalPostfix (postfix: Token[], ctx: Context, lenient?: boolean): unknown {
+  if (postfix.length === 1) return evalToken(postfix[0], ctx, lenient)
+  const operands: any[] = []
+  for (let i = 0; i < postfix.length; i++) {
+    const result = evalStep(postfix[i], operands, ctx, lenient)
+    if (isPromise(result) || isIterator(result)) return resumePostfix(result, postfix, operands, i + 1, ctx, lenient)
+    operands.push(result)
+  }
+  return operands[0]
+}
+
 export class Expression {
   readonly postfix: Token[]
+  private readonly clauses: Clause[]
 
   public constructor (tokens: Iterable<Token>) {
-    this.postfix = [...toPostfix(tokens)]
+    const raw = [...tokens]
+    this.postfix = [...toPostfix(raw)]
+    this.clauses = buildClauses(raw)
   }
   /**
    * Returns the value, or a generator that finishes the evaluation when a Promise or iterator is met.
    */
-  public evaluate (ctx: Context, lenient?: boolean): unknown {
+  public evaluate (ctx: Context, lenient?: boolean, checkUnknownOperator = false): unknown {
     assert(ctx, 'unable to evaluate: context not defined')
-    if (this.postfix.length === 1) return evalToken(this.postfix[0], ctx, lenient)
-    const operands: any[] = []
-    for (let i = 0; i < this.postfix.length; i++) {
-      const result = this.step(this.postfix[i], operands, ctx, lenient)
-      if (isPromise(result) || isIterator(result)) return this.resume(result, operands, i + 1, ctx, lenient)
-      operands.push(result)
+    for (let i = 0; i < this.clauses.length; i++) {
+      const clause = this.clauses[i]
+      if (checkUnknownOperator && clause.unknownOperator !== undefined) {
+        throw new LiquidRuntimeError(`Unknown operator ${clause.unknownOperator}`)
+      }
+      const val = evalPostfix(clause.postfix, ctx, lenient)
+      if (!clause.nextOp && this.clauses.length === 1) return val
+      if (isPromise(val) || isIterator(val)) return this.resumeClauses(val, i, ctx, lenient, checkUnknownOperator)
+      const unwrapped = toValue(val)
+      if (isPromise(unwrapped) || isIterator(unwrapped)) return this.resumeClauses(unwrapped, i, ctx, lenient, checkUnknownOperator, true)
+      const truthy = isTruthy(unwrapped, ctx)
+      if (!clause.nextOp) return truthy
+      if (clause.nextOp === 'or' && truthy) return true
+      if (clause.nextOp === 'and' && !truthy) return false
     }
-    return operands[0]
+    return false
   }
-  private * resume (pending: unknown, operands: any[], start: number, ctx: Context, lenient?: boolean): Generator<unknown, unknown, unknown> {
-    operands.push(yield pending)
-    for (let i = start; i < this.postfix.length; i++) {
-      operands.push(yield this.step(this.postfix[i], operands, ctx, lenient))
+  private * resumeClauses (pending: unknown, index: number, ctx: Context, lenient?: boolean, checkUnknownOperator = false, alreadyUnwrapped = false): Generator<unknown, unknown, unknown> {
+    let val = yield pending
+    let clause = this.clauses[index]
+    let truthy = isTruthy(alreadyUnwrapped ? val : yield toValue(val), ctx)
+    if (!clause.nextOp) return truthy
+    if (clause.nextOp === 'or' && truthy) return true
+    if (clause.nextOp === 'and' && !truthy) return false
+    for (let i = index + 1; i < this.clauses.length; i++) {
+      clause = this.clauses[i]
+      if (checkUnknownOperator && clause.unknownOperator !== undefined) {
+        throw new LiquidRuntimeError(`Unknown operator ${clause.unknownOperator}`)
+      }
+      val = yield evalPostfix(clause.postfix, ctx, lenient)
+      truthy = isTruthy(yield toValue(val), ctx)
+      if (!clause.nextOp) return truthy
+      if (clause.nextOp === 'or' && truthy) return true
+      if (clause.nextOp === 'and' && !truthy) return false
     }
-    return operands[0]
-  }
-  private step (token: Token, operands: any[], ctx: Context, lenient?: boolean): unknown {
-    if (!isOperatorToken(token)) return evalToken(token, ctx, lenient)
-    const r = operands.pop()
-    if (operatorTypes[token.operator] === OperatorType.Unary) {
-      return (ctx.opts.operators[token.operator] as UnaryOperatorHandler)(r, ctx)
-    }
-    const l = operands.pop()
-    return ctx.opts.operators[token.operator](l, r, ctx)
+    return false
   }
   public valid () {
     return !!this.postfix.length
