@@ -87,7 +87,7 @@ const padWidths: Record<string, number> = {
   Y: 4
 }
 
-const padSpaceChars = new Set('aAbBceklpPDFrRT')
+const padSpaceChars = new Set('aAbBceklpPDFrRTv')
 
 // conversions that expand to other conversions, as in Ruby's strftime
 const combinations: Record<string, string> = {
@@ -95,7 +95,8 @@ const combinations: Record<string, string> = {
   F: '%Y-%m-%d',
   r: '%I:%M:%S %p',
   R: '%H:%M',
-  T: '%H:%M:%S'
+  T: '%H:%M:%S',
+  v: '%e-%^b-%4Y'
 }
 
 function getTimezoneOffset (d: LiquidDate, opts: FormatOptions) {
