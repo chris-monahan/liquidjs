@@ -7,7 +7,7 @@ describe('tags/tablerow', function () {
 
   it('should support tablerow', async function () {
     const src = '{% tablerow i in (1..3)%}{{ i }}{% endtablerow %}'
-    const dst = '<tr class="row1"><td class="col1">1</td><td class="col2">2</td><td class="col3">3</td></tr>'
+    const dst = '<tr class="row1">\n<td class="col1">1</td><td class="col2">2</td><td class="col3">3</td></tr>\n'
     const html = await liquid.parseAndRender(src)
     return expect(html).toBe(dst)
   })
@@ -17,7 +17,7 @@ describe('tags/tablerow', function () {
     const ctx = {
       promiseNumbers: Promise.resolve([1, 2, 3])
     }
-    const dst = '<tr class="row1"><td class="col1">1</td><td class="col2">2</td><td class="col3">3</td></tr>'
+    const dst = '<tr class="row1">\n<td class="col1">1</td><td class="col2">2</td><td class="col3">3</td></tr>\n'
     const html = await liquid.parseAndRender(src, ctx)
     return expect(html).toBe(dst)
   })
@@ -34,7 +34,7 @@ describe('tags/tablerow', function () {
     const ctx = {
       someIterable: new MockIterable()
     }
-    const dst = '<tr class="row1"><td class="col1">1</td><td class="col2">2</td><td class="col3">3</td></tr>'
+    const dst = '<tr class="row1">\n<td class="col1">1</td><td class="col2">2</td><td class="col3">3</td></tr>\n'
     const html = await liquid.parseAndRender(src, ctx)
     return expect(html).toBe(dst)
   })
@@ -45,27 +45,27 @@ describe('tags/tablerow', function () {
       alpha: ['a', 'b', 'c']
     }
     const dst =
-      '<tr class="row1"><td class="col1">a</td><td class="col2">b</td></tr>' +
-      '<tr class="row2"><td class="col1">c</td></tr>'
+      '<tr class="row1">\n<td class="col1">a</td><td class="col2">b</td></tr>\n' +
+      '<tr class="row2"><td class="col1">c</td></tr>\n'
     const html = await liquid.parseAndRender(src, ctx)
     return expect(html).toBe(dst)
   })
 
   it('should support cols set to 0', async function () {
     const src = '{% tablerow i in (1..3) cols:0 %}{{ i }}{% endtablerow %}'
-    const dst = '<tr class="row1"><td class="col1">1</td><td class="col2">2</td><td class="col3">3</td></tr>'
+    const dst = '<tr class="row1">\n<td class="col1">1</td><td class="col2">2</td><td class="col3">3</td></tr>\n'
     const html = await liquid.parseAndRender(src)
     return expect(html).toBe(dst)
   })
 
   it('should support empty tablerow', async function () {
     const src = '{% tablerow i in (1..0) cols:2 %}{{ i }}{% endtablerow %}'
-    const dst = ''
+    const dst = '<tr class="row1">\n</tr>\n'
     const html = await liquid.parseAndRender(src)
     return expect(html).toBe(dst)
   })
 
-  it('should support empty array', async function () {
+  it('should support nil collection as empty output', async function () {
     const src = '{% tablerow i in alpha.z cols:2 %}{{ i }}{% endtablerow %}'
     const dst = ''
     const html = await liquid.parseAndRender(src)
@@ -87,9 +87,9 @@ describe('tags/tablerow', function () {
   it('should support tablerow with range', async function () {
     const src = '{% tablerow i in (1..5) cols:2 %}{{ i }}{% endtablerow %}'
     const dst =
-      '<tr class="row1"><td class="col1">1</td><td class="col2">2</td></tr>' +
-      '<tr class="row2"><td class="col1">3</td><td class="col2">4</td></tr>' +
-      '<tr class="row3"><td class="col1">5</td></tr>'
+      '<tr class="row1">\n<td class="col1">1</td><td class="col2">2</td></tr>\n' +
+      '<tr class="row2"><td class="col1">3</td><td class="col2">4</td></tr>\n' +
+      '<tr class="row3"><td class="col1">5</td></tr>\n'
     const html = await liquid.parseAndRender(src)
     return expect(html).toBe(dst)
   })
@@ -97,100 +97,100 @@ describe('tags/tablerow', function () {
   it('should support tablerow with limit', async function () {
     const src = '{% tablerow i in (1..5) cols:2 limit:3 %}{{ i }}{% endtablerow %}'
     const dst =
-      '<tr class="row1"><td class="col1">1</td><td class="col2">2</td></tr>' +
-      '<tr class="row2"><td class="col1">3</td></tr>'
+      '<tr class="row1">\n<td class="col1">1</td><td class="col2">2</td></tr>\n' +
+      '<tr class="row2"><td class="col1">3</td></tr>\n'
     const html = await liquid.parseAndRender(src)
     return expect(html).toBe(dst)
   })
 
   it('should support index0, index, rindex0, rindex', async function () {
     const src = '{% tablerow i in (1..3)%}{{tablerowloop.index0}}{{tablerowloop.index}}{{tablerowloop.rindex0}}{{tablerowloop.rindex}}{% endtablerow %}'
-    const dst = '<tr class="row1"><td class="col1">0123</td><td class="col2">1212</td><td class="col3">2301</td></tr>'
+    const dst = '<tr class="row1">\n<td class="col1">0123</td><td class="col2">1212</td><td class="col3">2301</td></tr>\n'
     const html = await liquid.parseAndRender(src)
     return expect(html).toBe(dst)
   })
   it('should support first, last, length', async function () {
     const src = '{% tablerow i in (1..3)%}{{tablerowloop.first}} {{tablerowloop.last}} {{tablerowloop.length}}{% endtablerow %}'
-    const dst = '<tr class="row1"><td class="col1">true false 3</td><td class="col2">false false 3</td><td class="col3">false true 3</td></tr>'
+    const dst = '<tr class="row1">\n<td class="col1">true false 3</td><td class="col2">false false 3</td><td class="col3">false true 3</td></tr>\n'
     const html = await liquid.parseAndRender(src)
     return expect(html).toBe(dst)
   })
   it('should support col, row, col0, col_first, col_last', async function () {
     const src = '{% tablerow i in (1..3)%}{{tablerowloop.col}} {{tablerowloop.col0}} {{tablerowloop.col_first}} {{tablerowloop.col_last}}{% endtablerow %}'
-    const dst = '<tr class="row1"><td class="col1">1 0 true false</td><td class="col2">2 1 false false</td><td class="col3">3 2 false true</td></tr>'
+    const dst = '<tr class="row1">\n<td class="col1">1 0 true false</td><td class="col2">2 1 false false</td><td class="col3">3 2 false true</td></tr>\n'
     const html = await liquid.parseAndRender(src)
     return expect(html).toBe(dst)
   })
   describe('offset', function () {
     it('should support tablerow with offset', async function () {
       const src = '{% tablerow i in (1..5) cols:2 offset:3 %}{{ i }}{% endtablerow %}'
-      const dst = '<tr class="row1"><td class="col1">4</td><td class="col2">5</td></tr>'
+      const dst = '<tr class="row1">\n<td class="col1">4</td><td class="col2">5</td></tr>\n'
       const html = await liquid.parseAndRender(src)
       return expect(html).toBe(dst)
     })
     it('index should also start at 1', async function () {
       const src = '{% tablerow i in (1..4) cols:2 offset:2 %}{{tablerowloop.index}}{% endtablerow %}'
-      const dst = '<tr class="row1"><td class="col1">1</td><td class="col2">2</td></tr>'
+      const dst = '<tr class="row1">\n<td class="col1">1</td><td class="col2">2</td></tr>\n'
       const html = await liquid.parseAndRender(src)
       return expect(html).toBe(dst)
     })
     it('col should also start at 1', async function () {
       const src = '{% tablerow i in (1..4) cols:2 offset:3 %}{{tablerowloop.col}}{% endtablerow %}'
-      const dst = '<tr class="row1"><td class="col1">1</td></tr>'
+      const dst = '<tr class="row1">\n<td class="col1">1</td></tr>\n'
       const html = await liquid.parseAndRender(src)
       return expect(html).toBe(dst)
     })
     it('should not skip items for a negative offset', async function () {
       const src = '{% tablerow i in (1..3) offset:-1 %}{{ i }}{% endtablerow %}'
-      const dst = '<tr class="row1"><td class="col1">1</td><td class="col2">2</td><td class="col3">3</td></tr>'
+      const dst = '<tr class="row1">\n<td class="col1">1</td><td class="col2">2</td><td class="col3">3</td></tr>\n'
       const html = await liquid.parseAndRender(src)
       return expect(html).toBe(dst)
     })
     it('should count limit from a negative offset', async function () {
       const src = '{% tablerow i in (1..3) offset:-1 limit:2 %}{{ i }}{% endtablerow %}'
-      const dst = '<tr class="row1"><td class="col1">1</td></tr>'
+      const dst = '<tr class="row1">\n<td class="col1">1</td></tr>\n'
       const html = await liquid.parseAndRender(src)
       return expect(html).toBe(dst)
     })
-    it('should render nothing for a negative limit', async function () {
+    it('should render empty row for a negative limit', async function () {
       const src = '{% tablerow i in (1..3) limit:-1 %}{{ i }}{% endtablerow %}'
       const html = await liquid.parseAndRender(src)
-      return expect(html).toBe('')
+      return expect(html).toBe('<tr class="row1">\n</tr>\n')
     })
   })
   describe('break', function () {
     afterEach(restore)
     it('should support break', async function () {
       const src = '{% tablerow n in (1..3) cols:2 %}{{n}}{% break %}{{n}}{% endtablerow %}'
-      const dst = '<tr class="row1"><td class="col1">1</td></tr>'
+      const dst = '<tr class="row1">\n<td class="col1">1</td></tr>\n'
       const html = await liquid.parseAndRender(src)
       return expect(html).toBe(dst)
     })
 
     it('should close the current row without opening an empty next row when breaking at col_last', async function () {
       const src = '{% tablerow n in (1..4) cols:2 %}{% if n == 2 %}stop{% break %}{% endif %}{{ n }}{% endtablerow %}'
-      const dst = '<tr class="row1"><td class="col1">1</td><td class="col2">stop</td></tr>'
+      const dst = '<tr class="row1">\n<td class="col1">1</td><td class="col2">stop</td></tr>\n'
       const html = await liquid.parseAndRender(src)
       return expect(html).toBe(dst)
     })
 
     it('should support break on a later row', async function () {
       const src = '{% tablerow n in (1..4) cols:2 %}{{ n }}{% if n == 3 %}{% break %}{% endif %}{% endtablerow %}'
-      const dst = '<tr class="row1"><td class="col1">1</td><td class="col2">2</td></tr><tr class="row2"><td class="col1">3</td></tr>'
+      const dst = '<tr class="row1">\n<td class="col1">1</td><td class="col2">2</td></tr>\n<tr class="row2"><td class="col1">3</td></tr>\n'
       const html = await liquid.parseAndRender(src)
       return expect(html).toBe(dst)
     })
 
     it('should not break template outside of tablerow', async function () {
       const src = '{% tablerow n in (1..3) cols:2 %}{{ n }}{% break %}{% endtablerow %} after'
-      const dst = '<tr class="row1"><td class="col1">1</td></tr> after'
+      const dst = '<tr class="row1">\n<td class="col1">1</td></tr>\n after'
       const html = await liquid.parseAndRender(src)
       return expect(html).toBe(dst)
     })
 
     it('should not break parent for loop', async function () {
       const src = '{% for i in (1..2) %}{% for j in (1..2) %}{% tablerow k in (1..3) %}{% break %}{% endtablerow %}j={{ j }};{% endfor %}i={{ i }};{% endfor %}after'
-      const cell = '<tr class="row1"><td class="col1"></td></tr>'
+      const cell = '<tr class="row1">\n<td class="col1"></td></tr>\n'
       const dst = `${cell}j=1;${cell}j=2;i=1;${cell}j=1;${cell}j=2;i=2;after`
       const html = await liquid.parseAndRender(src)
       return expect(html).toBe(dst)
@@ -198,8 +198,8 @@ describe('tags/tablerow', function () {
 
     it('should not break parent tablerow', async function () {
       const src = '{% tablerow i in (1..2) %}{% tablerow j in (1..2) %}{{ j }}{% break %}{% endtablerow %}-{{ i }}{% endtablerow %}'
-      const inner = '<tr class="row1"><td class="col1">1</td></tr>'
-      const dst = `<tr class="row1"><td class="col1">${inner}-1</td><td class="col2">${inner}-2</td></tr>`
+      const inner = '<tr class="row1">\n<td class="col1">1</td></tr>\n'
+      const dst = `<tr class="row1">\n<td class="col1">${inner}-1</td><td class="col2">${inner}-2</td></tr>\n`
       const html = await liquid.parseAndRender(src)
       return expect(html).toBe(dst)
     })
@@ -210,7 +210,7 @@ describe('tags/tablerow', function () {
       })
       const src = '{% tablerow n in (1..2) %}{% include "snippet.liquid" %} after{% endtablerow %} done'
       const html = await liquid.parseAndRender(src)
-      return expect(html).toBe('<tr class="row1"><td class="col1">before</td></tr> done')
+      return expect(html).toBe('<tr class="row1">\n<td class="col1">before</td></tr>\n done')
     })
 
     it('should only exit snippet for rendered break', async function () {
@@ -219,7 +219,7 @@ describe('tags/tablerow', function () {
       })
       const src = '{% tablerow n in (1..2) %}{% render "snippet.liquid" %} after{% endtablerow %}'
       const html = await liquid.parseAndRender(src)
-      return expect(html).toBe('<tr class="row1"><td class="col1">before after</td><td class="col2">before after</td></tr>')
+      return expect(html).toBe('<tr class="row1">\n<td class="col1">before after</td><td class="col2">before after</td></tr>\n')
     })
   })
 
@@ -228,8 +228,8 @@ describe('tags/tablerow', function () {
     it('should support continue', async function () {
       const src = '{% tablerow n in (1..3) cols:2 %}[{{n}}]{% continue %}{{n}}{% endtablerow %} after'
       const dst =
-        '<tr class="row1"><td class="col1">[1]</td><td class="col2">[2]</td></tr>' +
-        '<tr class="row2"><td class="col1">[3]</td></tr> after'
+        '<tr class="row1">\n<td class="col1">[1]</td><td class="col2">[2]</td></tr>\n' +
+        '<tr class="row2"><td class="col1">[3]</td></tr>\n after'
       const html = await liquid.parseAndRender(src)
       return expect(html).toBe(dst)
     })
@@ -237,15 +237,15 @@ describe('tags/tablerow', function () {
     it('should reset continue flag on subsequent iterations', async function () {
       const src = '{% tablerow n in (1..3) cols:2 %}{% if n == 1 %}{% continue %}{% endif %}{{ n }}{% endtablerow %}'
       const dst =
-        '<tr class="row1"><td class="col1"></td><td class="col2">2</td></tr>' +
-        '<tr class="row2"><td class="col1">3</td></tr>'
+        '<tr class="row1">\n<td class="col1"></td><td class="col2">2</td></tr>\n' +
+        '<tr class="row2"><td class="col1">3</td></tr>\n'
       const html = await liquid.parseAndRender(src)
       return expect(html).toBe(dst)
     })
 
     it('should not leak continue outside of tablerow or into parent for loop', async function () {
       const src = '{% for i in (1..2) %}{% tablerow n in (1..2) %}{% if n == 2 %}{% continue %}{% endif %}{{ n }}{% endtablerow %}after{{ i }};{% endfor %}'
-      const table = '<tr class="row1"><td class="col1">1</td><td class="col2"></td></tr>'
+      const table = '<tr class="row1">\n<td class="col1">1</td><td class="col2"></td></tr>\n'
       const dst = `${table}after1;${table}after2;`
       const html = await liquid.parseAndRender(src)
       return expect(html).toBe(dst)
@@ -253,8 +253,8 @@ describe('tags/tablerow', function () {
 
     it('should not leak continue to parent tablerow', async function () {
       const src = '{% tablerow i in (1..2) %}{% tablerow j in (1..2) %}{{ j }}{% continue %}x{% endtablerow %}-{{ i }}{% endtablerow %}'
-      const inner = '<tr class="row1"><td class="col1">1</td><td class="col2">2</td></tr>'
-      const dst = `<tr class="row1"><td class="col1">${inner}-1</td><td class="col2">${inner}-2</td></tr>`
+      const inner = '<tr class="row1">\n<td class="col1">1</td><td class="col2">2</td></tr>\n'
+      const dst = `<tr class="row1">\n<td class="col1">${inner}-1</td><td class="col2">${inner}-2</td></tr>\n`
       const html = await liquid.parseAndRender(src)
       return expect(html).toBe(dst)
     })
@@ -265,7 +265,7 @@ describe('tags/tablerow', function () {
       })
       const src = '{% tablerow n in (1..2) %}{% include "snippet.liquid" %} after{% endtablerow %} done'
       const html = await liquid.parseAndRender(src)
-      return expect(html).toBe('<tr class="row1"><td class="col1">before</td><td class="col2">before</td></tr> done')
+      return expect(html).toBe('<tr class="row1">\n<td class="col1">before</td><td class="col2">before</td></tr>\n done')
     })
 
     it('should only exit snippet for rendered continue', async function () {
@@ -274,7 +274,7 @@ describe('tags/tablerow', function () {
       })
       const src = '{% tablerow n in (1..2) %}{% render "snippet.liquid" %} after{% endtablerow %}'
       const html = await liquid.parseAndRender(src)
-      return expect(html).toBe('<tr class="row1"><td class="col1">before after</td><td class="col2">before after</td></tr>')
+      return expect(html).toBe('<tr class="row1">\n<td class="col1">before after</td><td class="col2">before after</td></tr>\n')
     })
   })
 
@@ -299,27 +299,53 @@ describe('tags/tablerow', function () {
   describe('sync support', function () {
     it('should support tablerow', function () {
       const src = '{% tablerow i in (1..3)%}{{ i }}{% endtablerow %}'
-      const dst = '<tr class="row1"><td class="col1">1</td><td class="col2">2</td><td class="col3">3</td></tr>'
+      const dst = '<tr class="row1">\n<td class="col1">1</td><td class="col2">2</td><td class="col3">3</td></tr>\n'
       const html = liquid.parseAndRenderSync(src)
       expect(html).toBe(dst)
     })
     it('should support empty tablerow', function () {
       const src = '{% tablerow i in "" cols:2 %}{{ i }}{% endtablerow %}'
-      const dst = ''
+      const dst = '<tr class="row1">\n</tr>\n'
       const html = liquid.parseAndRenderSync(src)
       return expect(html).toBe(dst)
     })
     it('should support break', function () {
       const src = '{% tablerow n in (1..3) cols:2 %}{{n}}{% break %}{{n}}{% endtablerow %} after'
-      const dst = '<tr class="row1"><td class="col1">1</td></tr> after'
+      const dst = '<tr class="row1">\n<td class="col1">1</td></tr>\n after'
       const html = liquid.parseAndRenderSync(src)
       expect(html).toBe(dst)
     })
     it('should support continue', function () {
       const src = '{% tablerow n in (1..3) cols:2 %}{% if n == 1 %}{% continue %}{% endif %}{{ n }}{% endtablerow %} after'
-      const dst = '<tr class="row1"><td class="col1"></td><td class="col2">2</td></tr><tr class="row2"><td class="col1">3</td></tr> after'
+      const dst = '<tr class="row1">\n<td class="col1"></td><td class="col2">2</td></tr>\n<tr class="row2"><td class="col1">3</td></tr>\n after'
       const html = liquid.parseAndRenderSync(src)
       expect(html).toBe(dst)
+    })
+  })
+  describe('interrupts and parameter coercion', function () {
+    const inline = new Liquid({ inlineErrors: true })
+
+    it('should handle break and continue without leaking interrupts', function () {
+      expect(inline.parseAndRenderSync('{% tablerow n in (1..3) cols:2 %} {{n}} {% continue %} {{n}} {% endtablerow %}'))
+        .toBe('<tr class="row1">\n<td class="col1"> 1 </td><td class="col2"> 2 </td></tr>\n<tr class="row2"><td class="col1"> 3 </td></tr>\n')
+      expect(inline.parseAndRenderSync('{% tablerow n in (1..3) cols:2 %} {{n}} {% break %} {{n}} {% endtablerow %}'))
+        .toBe('<tr class="row1">\n<td class="col1"> 1 </td></tr>\n')
+      expect(inline.parseAndRenderSync('{% for i in (1..2) %}{% tablerow k in (1..3) %}{% break %}{% endtablerow %}x{% endfor %}'))
+        .toBe('<tr class="row1">\n<td class="col1"></td></tr>\nx<tr class="row1">\n<td class="col1"></td></tr>\nx')
+    })
+
+    it('should coerce nil/string parameters with to_i and raise invalid integer on booleans', function () {
+      expect(inline.parseAndRenderSync('{% tablerow i in (1..2) cols:nil %}{{ tablerowloop.col_last }}{% endtablerow %}'))
+        .toBe('<tr class="row1">\n<td class="col1">false</td><td class="col2">false</td></tr>\n')
+      expect(inline.parseAndRenderSync('{% tablerow i in (1..2) limit:nil %}{{ i }}{% endtablerow %}'))
+        .toBe('<tr class="row1">\n</tr>\n')
+      expect(inline.parseAndRenderSync('{% tablerow n in (1..3) limit:true %}{{ n }}{% endtablerow %}'))
+        .toBe('Liquid error (line 1): invalid integer')
+    })
+
+    it('should render non-empty string collection as a single cell regardless of limit/offset', function () {
+      expect(inline.parseAndRenderSync('{% tablerow a in "abc" limit:0 %}{{ a }}{% endtablerow %}'))
+        .toBe('<tr class="row1">\n<td class="col1">abc</td></tr>\n')
     })
   })
 })
