@@ -4,6 +4,7 @@ import type { Context } from '../context'
 import type { UnaryOperatorHandler } from '../render'
 import { Drop } from '../drop'
 import { Filter } from '../template/filter'
+import { IdentifierToken } from '../tokens/identifier-token'
 
 export class Expression {
   readonly postfix: Token[]
@@ -86,7 +87,7 @@ export function * evalTokenValue (token: Token | undefined, ctx: Context, lenien
 function evalPropertyAccessToken (token: PropertyAccessToken, ctx: Context, lenient: boolean): unknown {
   if (!token.literalPath) return evalComputedPropertyAccessToken(token, ctx, lenient)
   try {
-    const val = ctx._get(token.literalPath)
+    const val = ctx._get(token.literalPath, token.literalCommands)
     return isIterator(val) ? catchUndefinedVariable(val, token, lenient) : val
   } catch (e) {
     return handleUndefinedVariable(e as Error, token, lenient)
@@ -95,16 +96,19 @@ function evalPropertyAccessToken (token: PropertyAccessToken, ctx: Context, leni
 
 function * evalComputedPropertyAccessToken (token: PropertyAccessToken, ctx: Context, lenient: boolean): Generator<unknown, unknown, unknown> {
   const props: (string | number | Drop)[] = []
-  for (const prop of token.props) {
+  const commands: boolean[] = []
+  for (let i = 0; i < token.props.length; i++) {
+    const prop = token.props[i]
+    commands.push((!!token.variable || i > 0) && prop instanceof IdentifierToken)
     if ('content' in prop && !(prop.content instanceof Drop)) props.push(prop.content as string | number)
     else props.push((yield * evalTokenValue(prop, ctx, false)) as unknown as string | number | Drop)
   }
   try {
     if (token.variable) {
       const variable = yield evalToken(token.variable, ctx, lenient)
-      return yield ctx._getFromScope(variable, props)
+      return yield ctx._getFromScope(variable, props, ctx.strictVariables, commands)
     } else {
-      return yield ctx._get(props)
+      return yield ctx._get(props, commands)
     }
   } catch (e) {
     return handleUndefinedVariable(e as Error, token, lenient)

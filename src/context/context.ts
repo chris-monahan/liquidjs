@@ -1,3 +1,4 @@
+import { codePointLength, readFirst, readLast } from '../util/underscore'
 import { getPerformance } from '../util/performance'
 import { Drop } from '../drop/drop'
 import { __assign } from 'tslib'
@@ -86,9 +87,10 @@ export class Context {
   /**
    * Returns the value, or a generator that finishes the lookup when a Promise or iterator is met.
    */
-  public _get (paths: (PropertyKey | Drop)[]): unknown {
+  public _get (paths: (PropertyKey | Drop)[] | string, commands?: boolean[]): unknown {
+    if (isString(paths)) paths = paths.split('.')
     const scope = this.findScope(paths[0] as string) // first prop should always be a string
-    return this._getFromScope(scope, paths)
+    return this.readPath(scope, paths, this.strictVariables, 0, commands, true)
   }
   /**
    * @deprecated use `_get()` instead
@@ -99,22 +101,22 @@ export class Context {
   /**
    * Returns the value, or a generator that finishes the lookup when a Promise or iterator is met.
    */
-  public _getFromScope (scope: unknown, paths: (PropertyKey | Drop)[] | string, strictVariables = this.strictVariables): unknown {
+  public _getFromScope (scope: unknown, paths: (PropertyKey | Drop)[] | string, strictVariables = this.strictVariables, commands?: boolean[]): unknown {
     if (isString(paths)) paths = paths.split('.')
-    return this.readPath(scope, paths, strictVariables, 0)
+    return this.readPath(scope, paths, strictVariables, 0, commands, false)
   }
-  private readPath (scope: unknown, paths: (PropertyKey | Drop)[], strictVariables: boolean, start: number): unknown {
+  private readPath (scope: unknown, paths: (PropertyKey | Drop)[], strictVariables: boolean, start: number, commands?: boolean[], fromRoot = false): unknown {
     for (let i = start; i < paths.length; i++) {
-      scope = this.readProperty(scope as object, paths[i])
-      if (isPromise(scope) || isIterator(scope)) return this.resumeFromScope(scope, paths, strictVariables, i)
+      scope = this.readProperty(scope as object, paths[i], commands ? commands[i] : (fromRoot ? i > 0 : true))
+      if (isPromise(scope) || isIterator(scope)) return this.resumeFromScope(scope, paths, strictVariables, i, commands, fromRoot)
       this.assertDefined(scope, paths, strictVariables, i)
     }
     return scope
   }
-  private * resumeFromScope (pending: unknown, paths: (PropertyKey | Drop)[], strictVariables: boolean, i: number): Generator<unknown, unknown, unknown> {
+  private * resumeFromScope (pending: unknown, paths: (PropertyKey | Drop)[], strictVariables: boolean, i: number, commands?: boolean[], fromRoot = false): Generator<unknown, unknown, unknown> {
     const scope = yield pending
     this.assertDefined(scope, paths, strictVariables, i)
-    return yield this.readPath(scope, paths, strictVariables, i + 1)
+    return yield this.readPath(scope, paths, strictVariables, i + 1, commands, fromRoot)
   }
   private assertDefined (scope: unknown, paths: (PropertyKey | Drop)[], strictVariables: boolean, i: number) {
     if (strictVariables && isUndefined(scope)) {
@@ -151,18 +153,29 @@ export class Context {
     if (key in this.environments) return this.environments
     return this.globals
   }
-  readProperty (obj: Scope, key: (PropertyKey | Drop)) {
+  readProperty (obj: Scope, key: (PropertyKey | Drop), allowCommand = true) {
     obj = toLiquid(obj)
     key = toValue(key) as PropertyKey
     if (isNil(obj)) return obj
     if (obj instanceof LiquidFloat) return undefined
     if (isArray(obj) && isNumber(key)) return readArrayElement(obj, key, this.ownPropertyOnly)
+    if (isString(obj)) {
+      if (!allowCommand) return undefined
+      if (key === 'first') return readFirst(obj, this.ownPropertyOnly)
+      if (key === 'last') return readLast(obj, this.ownPropertyOnly)
+      if (key === 'size' || key === 'length') return codePointLength(obj)
+      return undefined
+    }
     const value = readJSProperty(obj, key, this.ownPropertyOnly)
     if (value === undefined && obj instanceof Drop) return obj.liquidMethodMissing(key, this)
     if (isFunction(value)) return value.call(obj)
-    if (key === 'size') return readSize(obj)
-    else if (key === 'first') return readFirst(obj, this.ownPropertyOnly)
-    else if (key === 'last') return readLast(obj, this.ownPropertyOnly)
+    if (obj instanceof Drop) return value
+    if (value !== undefined || (!this.ownPropertyOnly && key in Object(obj)) || hasOwnProperty.call(obj, key)) return value
+    if (allowCommand) {
+      if (key === 'size') return readSize(obj)
+      else if (key === 'first') return readFirst(obj, this.ownPropertyOnly)
+      else if (key === 'last') return readLast(obj, this.ownPropertyOnly)
+    }
     return value
   }
 }
@@ -170,14 +183,4 @@ export class Context {
 export function readJSProperty (obj: Scope, key: PropertyKey, ownPropertyOnly: boolean) {
   if (ownPropertyOnly && !hasOwnProperty.call(obj, key) && !(obj instanceof Drop)) return undefined
   return obj[key]
-}
-
-function readFirst (obj: Scope, ownPropertyOnly: boolean) {
-  if (isArray(obj)) return readArrayElement(obj, 0, ownPropertyOnly)
-  return readJSProperty(obj, 'first', ownPropertyOnly)
-}
-
-function readLast (obj: Scope, ownPropertyOnly: boolean) {
-  if (isArray(obj)) return readArrayElement(obj, -1, ownPropertyOnly)
-  return readJSProperty(obj, 'last', ownPropertyOnly)
 }

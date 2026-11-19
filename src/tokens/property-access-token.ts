@@ -14,6 +14,7 @@ export class PropertyAccessToken extends Token {
    * The keys to look up when there's no variable and every prop is a literal, e.g. `a.b[0]`
    */
   public readonly literalPath?: (string | number)[]
+  public readonly literalCommands?: boolean[]
   constructor (
     public variable: QuotedToken | RangeToken | LiteralToken | NumberToken | FilteredValueToken | undefined,
     public props: (ValueToken | IdentifierToken)[],
@@ -25,6 +26,7 @@ export class PropertyAccessToken extends Token {
     super(TokenKind.PropertyAccess, input, begin, end, file)
     if (!variable && props.every(prop => 'content' in prop && !(prop.content instanceof Drop))) {
       this.literalPath = props.map(prop => (prop as ValueToken & { content: string | number }).content)
+      this.literalCommands = props.map((prop, i) => i > 0 && prop instanceof IdentifierToken)
     }
   }
 }
