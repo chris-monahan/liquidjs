@@ -1,5 +1,6 @@
 import { isFalsy } from '../render/boolean'
-import { identify, isArray, isString, toValue } from '../util/underscore'
+import { identify, isArray, isString, toArray, toValue } from '../util/underscore'
+import { LiquidRange } from '../util/liquid-range'
 import { FilterImpl } from '../template'
 
 function chargeJsonReplacerValue (memoryLimit: { use(count: number): void }, val: unknown) {
@@ -24,6 +25,7 @@ function defaultFilter<T1 extends boolean, T2> (this: FilterImpl, value: T1, def
 function json (this: FilterImpl, value: any, space = 0) {
   const memoryLimit = this.context.memoryLimit
   return JSON.stringify(value, (_key, val) => {
+    if (val instanceof LiquidRange) val = toArray(val, memoryLimit)
     chargeJsonReplacerValue(memoryLimit, val)
     return val
   }, space)
@@ -33,6 +35,7 @@ function inspect (this: FilterImpl, value: any, space = 0) {
   const memoryLimit = this.context.memoryLimit
   const ancestors: object[] = []
   return JSON.stringify(value, function (this: unknown, _key: unknown, value: any) {
+    if (value instanceof LiquidRange) value = toArray(value, memoryLimit)
     if (typeof value !== 'object' || value === null) {
       chargeJsonReplacerValue(memoryLimit, value)
       return value
