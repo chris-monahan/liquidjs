@@ -290,6 +290,32 @@ describe('tags/if', function () {
       expect(inline.parseAndRenderSync('{% if blank foo %}1{% endif %}')).toBe('Liquid error (line 1): Unknown operator foo')
       expect(inline.parseAndRenderSync('{% if dynamic and true true %}a{% else %}b{% endif %}', { dynamic: false })).toBe('b')
       expect(inline.parseAndRenderSync('{% if dynamic and true true %}a{% else %}b{% endif %}', { dynamic: true })).toBe('Liquid error (line 1): Unknown operator true')
+      expect(inline.parseAndRenderSync('{% if one two.three %}a{% endif %}', { one: 1 })).toBe('Liquid error (line 1): Unknown operator two')
+      expect(inline.parseAndRenderSync('{% if one two == 1 %}a{% endif %}', { one: 1 })).toBe('Liquid error (line 1): Unknown operator two')
+    })
+
+    it('should ignore tokens after a complete condition', () => {
+      const scope = { one: 1, two: 2, no: false }
+      expect(inline.parseAndRenderSync('{% if one == 1 two %}a{% else %}b{% endif %}', scope)).toBe('a')
+      expect(inline.parseAndRenderSync('{% if one == 1 two three %}a{% else %}b{% endif %}', scope)).toBe('a')
+      expect(inline.parseAndRenderSync('{% if one == 2 two or one == 1 two %}a{% else %}b{% endif %}', scope)).toBe('a')
+      expect(inline.parseAndRenderSync('{% if one == 1 two and no %}a{% else %}b{% endif %}', scope)).toBe('b')
+      expect(inline.parseAndRenderSync('{% if no %}a{% elsif one == 1 two %}b{% endif %}', scope)).toBe('b')
+      expect(inline.parseAndRenderSync('{% unless one == 1 two %}a{% else %}b{% endunless %}', scope)).toBe('b')
+      expect(inline.parseAndRenderSync('{% if one == two two %}a{% else %}b{% endif %}', scope)).toBe('b')
+      expect(inline.parseAndRenderSync('{% if one contains 1 two %}a{% else %}b{% endif %}', scope)).toBe('b')
+      expect(inline.parseAndRenderSync('{% if one == 1 == 2 %}a{% else %}b{% endif %}', scope)).toBe('a')
+      expect(inline.parseAndRenderSync('{% if one == %}a{% else %}b{% endif %}', scope)).toBe('b')
+    })
+
+    it('should not treat a value that cannot be an operator as one', () => {
+      const scope = { one: 1, no: false }
+      expect(inline.parseAndRenderSync('{% if one 1 %}a{% else %}b{% endif %}', scope)).toBe('a')
+      expect(inline.parseAndRenderSync('{% if no 1 %}a{% else %}b{% endif %}', scope)).toBe('b')
+      expect(inline.parseAndRenderSync('{% if one "x" %}a{% else %}b{% endif %}', scope)).toBe('a')
+      expect(inline.parseAndRenderSync('{% if one (1..2) %}a{% else %}b{% endif %}', scope)).toBe('a')
+      expect(inline.parseAndRenderSync('{% if one Two %}a{% else %}b{% endif %}', scope)).toBe('a')
+      expect(inline.parseAndRenderSync('{% if not no %}a{% else %}b{% endif %}', scope)).toBe('a')
     })
   })
 })
