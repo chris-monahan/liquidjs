@@ -1,0 +1,21 @@
+src/filters/misc.ts
+  s_df669f56ae7e4a::t_4608028f4293aa 2-3,28,38
+test/integration/liquid/range.spec.ts
+  s_df669f56ae7e4a::t_b7e8a9896643cf 135-149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f356e0625dd59c4a506002a04ca0548bfe1a8d9a",
+  "prompts": {},
+  "sessions": {
+    "s_df669f56ae7e4a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3fb2f138-b4db-4f24-83ba-72c32076d9c8",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Christopher Monahan <17766780+chris-monahan@users.noreply.github.com>"
+    }
+  }
+}
