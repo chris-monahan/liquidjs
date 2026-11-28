@@ -2,7 +2,8 @@ import { isFalsy, isTruthy } from '../render/boolean'
 import { EmptyDrop } from '../drop/empty-drop'
 import { isKeyValuePair } from '../parser/filter-arg'
 import { LiquidRuntimeError } from '../util/error'
-import { identify, isArray, isString, toValue } from '../util/underscore'
+import { identify, isArray, isString, toArray, toValue } from '../util/underscore'
+import { LiquidRange } from '../util/liquid-range'
 import { FilterImpl } from '../template'
 
 function isPlainHash (val: unknown): val is Record<string, unknown> {
@@ -67,6 +68,7 @@ function defaultFilter (this: FilterImpl, value: unknown, ...rawArgs: unknown[])
 function json (this: FilterImpl, value: any, space = 0) {
   const memoryLimit = this.context.memoryLimit
   return JSON.stringify(value, (_key, val) => {
+    if (val instanceof LiquidRange) val = toArray(val, memoryLimit)
     chargeJsonReplacerValue(memoryLimit, val)
     return val
   }, space)
@@ -76,6 +78,7 @@ function inspect (this: FilterImpl, value: any, space = 0) {
   const memoryLimit = this.context.memoryLimit
   const ancestors: object[] = []
   return JSON.stringify(value, function (this: unknown, _key: unknown, value: any) {
+    if (value instanceof LiquidRange) value = toArray(value, memoryLimit)
     if (typeof value !== 'object' || value === null) {
       chargeJsonReplacerValue(memoryLimit, value)
       return value
