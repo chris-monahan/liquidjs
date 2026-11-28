@@ -132,6 +132,21 @@ describe('range values', function () {
       expect(() => liquid.parseAndRenderSync('{{ (obj..3) }}', { obj: {} })).toThrow('invalid integer')
     })
 
+    it('should serialize ranges as arrays in json and inspect', function () {
+      expect(liquid.parseAndRenderSync('{{ (1..3) | json }}')).toBe('[1,2,3]')
+      expect(liquid.parseAndRenderSync('{{ (3..1) | json }}')).toBe('[]')
+      expect(liquid.parseAndRenderSync('{% assign r = (1..3) %}{{ r | inspect }}')).toBe('[1,2,3]')
+      expect(liquid.parseAndRenderSync('{% assign a = (1..2) | push: (3..4) %}{{ a | json }}')).toBe('[1,2,[3,4]]')
+      expect(liquid.parseAndRenderSync('{{ obj | json }}', { obj: { r: new LiquidRange(1, 2) } })).toBe('{"r":[1,2]}')
+    })
+
+    it('should enforce memoryLimit when serializing large ranges', function () {
+      const limited = new Liquid({ memoryLimit: 10 })
+      expect(() => limited.parseAndRenderSync('{{ (1..100) | json }}')).toThrow('memory alloc limit exceeded')
+      expect(() => limited.parseAndRenderSync('{{ (1..100) | inspect }}')).toThrow('memory alloc limit exceeded')
+      expect(() => limited.parseAndRenderSync('{{ obj | json }}', { obj: { r: new LiquidRange(1, 100) } })).toThrow('memory alloc limit exceeded')
+    })
+
     it('should not stringify range expressions used as bracket keys', function () {
       expect(liquid.parseAndRenderSync('{{ numbers[(1..3)] }}', { numbers: { '1..3': 'range' } })).toBe('')
     })
