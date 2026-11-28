@@ -24,9 +24,9 @@ export class Value {
   /**
    * Returns the value, or a generator that finishes the evaluation when a Promise or iterator is met.
    */
-  public value (ctx: Context, lenient?: boolean, checkUnknownOperator = false): unknown {
+  public value (ctx: Context, lenient?: boolean, asCondition = false): unknown {
     lenient = lenient || (ctx.opts.lenientIf && this.filters.length > 0 && this.filters[0].name === 'default')
-    let val = this.initial.evaluate(ctx, lenient, checkUnknownOperator)
+    let val = this.initial.evaluate(ctx, lenient, asCondition)
     for (let i = 0; i < this.filters.length; i++) {
       if (isPromise(val) || isIterator(val)) return this.resume(val, i, ctx)
       val = this.filters[i].render(val, ctx)
