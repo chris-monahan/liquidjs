@@ -8,24 +8,43 @@ import { Filter } from '../template/filter'
 
 interface Clause {
   postfix: Token[];
+  conditionPostfix: Token[];
   unknownOperator?: string;
   nextOp?: 'and' | 'or';
 }
 
+function isUnaryOperator (token: Token | undefined): token is OperatorToken {
+  return !!token && isOperatorToken(token) && operatorTypes[token.operator] === OperatorType.Unary
+}
+
 function detectUnknownOperator (tokens: Token[]): string | undefined {
-  let prevOperand = false
-  for (const token of tokens) {
-    if (isOperatorToken(token) && operatorTypes[token.operator] !== OperatorType.Unary) {
-      prevOperand = false
-    } else if (isOperatorToken(token)) {
-      if (prevOperand) return token.getText()
-      prevOperand = false
-    } else {
-      if (prevOperand) return token.getText()
-      prevOperand = true
-    }
+  let i = 0
+  while (isUnaryOperator(tokens[i])) i++
+  const token = tokens[i + 1]
+  if (!token) return undefined
+  if (isOperatorToken(token)) return isUnaryOperator(token) ? token.getText() : undefined
+  const match = /^[=!<>a-z_]+/.exec(token.getText())
+  return match ? match[0] : undefined
+}
+
+function conditionTokens (tokens: Token[]): Token[] {
+  let end = 0
+  while (isUnaryOperator(tokens[end])) end++
+  const operator = tokens[end + 1]
+  if (operator && isOperatorToken(operator) && !isUnaryOperator(operator)) {
+    end += 2
+    while (isUnaryOperator(tokens[end])) end++
   }
-  return undefined
+  return tokens.slice(0, end + 1)
+}
+
+function buildClause (tokens: Token[], nextOp?: 'and' | 'or'): Clause {
+  return {
+    postfix: [...toPostfix(tokens)],
+    conditionPostfix: [...toPostfix(conditionTokens(tokens))],
+    unknownOperator: detectUnknownOperator(tokens),
+    nextOp
+  }
 }
 
 function buildClauses (tokens: Token[]): Clause[] {
@@ -33,20 +52,13 @@ function buildClauses (tokens: Token[]): Clause[] {
   let current: Token[] = []
   for (const token of tokens) {
     if (isOperatorToken(token) && (token.operator === 'and' || token.operator === 'or')) {
-      clauses.push({
-        postfix: [...toPostfix(current)],
-        unknownOperator: detectUnknownOperator(current),
-        nextOp: token.operator
-      })
+      clauses.push(buildClause(current, token.operator))
       current = []
     } else {
       current.push(token)
     }
   }
-  clauses.push({
-    postfix: [...toPostfix(current)],
-    unknownOperator: detectUnknownOperator(current)
-  })
+  clauses.push(buildClause(current))
   return clauses
 }
 
@@ -79,13 +91,13 @@ export class Expression {
     this.postfix = [...toPostfix(raw)]
     this.clauses = buildClauses(raw)
   }
-  public * evaluate (ctx: Context, lenient?: boolean, checkUnknownOperator = false): Generator<unknown, unknown, unknown> {
+  public * evaluate (ctx: Context, lenient?: boolean, asCondition = false): Generator<unknown, unknown, unknown> {
     assert(ctx, 'unable to evaluate: context not defined')
     for (const clause of this.clauses) {
-      if (checkUnknownOperator && clause.unknownOperator !== undefined) {
+      if (asCondition && clause.unknownOperator !== undefined) {
         throw new LiquidRuntimeError(`Unknown operator ${clause.unknownOperator}`)
       }
-      const val = yield * evalPostfix(clause.postfix, ctx, lenient)
+      const val = yield * evalPostfix(asCondition ? clause.conditionPostfix : clause.postfix, ctx, lenient)
       if (!clause.nextOp) {
         return this.clauses.length === 1 ? val : isTruthy(yield toValue(val), ctx)
       }
