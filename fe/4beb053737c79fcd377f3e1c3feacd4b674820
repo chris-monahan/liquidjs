@@ -1,0 +1,23 @@
+src/tags/tablerow.ts
+  s_2877eab7d0a20c::t_73f94d2a455740 2-3,9-77,113-115,117-118,120-121,123,135-142,148
+test/integration/tags/tablerow.spec.ts
+  s_2877eab7d0a20c::t_940095d9801a1c 10,20,37,48-49,56,63,68,90-92,100-101,108,114,120,127,133,139,145,151,155,158,165,172,179,186,193,201-202,213,222,231-232,240-241,248,256-257,268,277,302,308,314,320,325-350
+src/drop/tablerowloop-drop.ts
+  s_2877eab7d0a20c::t_47ddb66c45480a 5-6,12-20,22,25,28,31,34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fe4beb053737c79fcd377f3e1c3feacd4b674820",
+  "prompts": {},
+  "sessions": {
+    "s_2877eab7d0a20c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6d84e458-b1bc-4583-9eb5-c9a97460a54f",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Christopher Monahan <17766780+chris-monahan@users.noreply.github.com>"
+    }
+  }
+}
