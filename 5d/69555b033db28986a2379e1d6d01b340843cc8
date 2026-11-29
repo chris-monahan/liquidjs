@@ -1,0 +1,51 @@
+src/drop/empty-drop.ts
+  s_2877eab7d0a20c::t_b59f4058a1b1ec 4,11
+src/filters/string.ts
+  s_2877eab7d0a20c::t_6c2c9b1f364b68 237
+src/index.ts
+  s_2877eab7d0a20c::t_e17d2307a076f4 4
+src/render/expression.spec.ts
+  s_2877eab7d0a20c::t_588efadf56ca48 5,219-220,223-224,227-229,232-234
+src/render/operator.ts
+  s_2877eab7d0a20c::t_6af8819522fee9 6,46
+src/tags/for.ts
+  s_2877eab7d0a20c::t_20189c9cd43c9b 2-3,47-49
+src/tags/render.ts
+  s_2877eab7d0a20c::t_fd579bc0577346 3-4,73-75
+src/tags/tablerow.ts
+  s_2877eab7d0a20c::t_a4af1a51636f66 1-2,43-45
+src/util/index.ts
+  s_2877eab7d0a20c::t_525a3bf4263a78 11
+src/util/liquid-range.ts
+  s_2877eab7d0a20c::t_70eb1a15c92f8e 1-55
+test/integration/tags/assign.spec.ts
+  s_2877eab7d0a20c::t_9fc3ec8966a716 26,29,108
+test/integration/tags/if.spec.ts
+  s_2877eab7d0a20c::t_36c359c2d583cd 1,210
+src/context/context.ts
+  s_2877eab7d0a20c::t_bb93d77ef6e74b 2,153,155-156,158-164
+src/filters/array.ts
+  s_2877eab7d0a20c::t_560707dc99f02a 7,10,18,22,26,33,56,66,75,81-82,92,100,108,138,152,181,195,209,218,258
+src/render/expression.ts
+  s_2877eab7d0a20c::t_13c107d55281c2 2,8-10,137-151,153-155
+src/util/underscore.ts
+  s_2877eab7d0a20c::t_8a40f8b6acdeeb 2-3,65,69-72,78,82-85,198
+test/integration/liquid/range.spec.ts
+  s_2877eab7d0a20c::t_f6cc34bfe899b1 1-144
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5d69555b033db28986a2379e1d6d01b340843cc8",
+  "prompts": {},
+  "sessions": {
+    "s_2877eab7d0a20c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6d84e458-b1bc-4583-9eb5-c9a97460a54f",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Christopher Monahan <17766780+chris-monahan@users.noreply.github.com>"
+    }
+  }
+}
