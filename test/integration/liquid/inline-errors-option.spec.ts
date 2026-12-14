@@ -66,6 +66,11 @@ describe('LiquidOptions#inlineErrors', function () {
       expect(render('[{% assign a = 1 | boom %}]', suppressed)).toBe('[]')
       expect(render('[{% if true %} {% assign a = 1 | boom %} {% endif %}]', suppressed)).toBe('[  ]')
     })
+    it('counts only ASCII whitespace as blank', function () {
+      expect(render('[{% if 1 | boom %} \t\n\v\f\r{% endif %}]', suppressed)).toBe('[]')
+      expect(render('[{% if 1 | boom %}\u00a0{% endif %}]', suppressed)).toBe('[Liquid error (line 1): boom]')
+      expect(render('[{% if 1 | boom %}\u3000{% endif %}]', suppressed)).toBe('[Liquid error (line 1): boom]')
+    })
     it('still records them', function () {
       const errors: LiquidError[] = []
       render('{% assign a = 1 | boom %}', suppressed, {}, errors)

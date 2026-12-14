@@ -97,7 +97,7 @@ export interface LiquidOptions {
   rubyNumbers?: boolean;
   /** Render each failing tag or output as an error message in place, and continue rendering, like Shopify/liquid's `Template#render`. Errors other than Liquid errors (see `LiquidRuntimeError`) render as `internal`. Errors are collected in `RenderOptions.errors`. Resource limits still throw. Defaults to `false`. */
   inlineErrors?: boolean;
-  /** With `inlineErrors`, render nothing for errors from tags whose content is blank (whitespace, `assign`, `capture` and comments), like Shopify/liquid's `lax` and `strict` error modes. Defaults to `false`. */
+  /** With `inlineErrors`, render nothing for errors from tags whose content is blank (ASCII whitespace, `assign`, `capture` and comments), like Shopify/liquid's `lax` and `strict` error modes. Defaults to `false`. */
   suppressBlankTagErrors?: boolean;
   /** With `inlineErrors`, format an error as output. Defaults to `formatInlineError`: `Liquid error (line 3): divided by 0`. */
   formatError?: (error: InlineError) => string;

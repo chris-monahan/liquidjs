@@ -10,7 +10,7 @@ export class HTML extends TemplateImpl<HTMLToken> implements Template {
     this.str = token.getContent()
   }
   public get blank () {
-    return /^\s*$/.test(this.str)
+    return /^[ \t\n\v\f\r]*$/.test(this.str)
   }
 
   public * render (ctx: Context, emitter: Emitter): IterableIterator<void> {
