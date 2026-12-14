@@ -1,4 +1,4 @@
-import { isBlank, Arguments } from '../template'
+import { isBlank, removeHTML, Arguments } from '../template'
 import { Liquid, Tag, Value, TopLevelToken, Template, Emitter, isTruthy, isFalsy, Context, TagToken } from '..'
 import { Parser } from '../parser'
 import { toValue } from '../util'
@@ -40,6 +40,10 @@ export default class extends Tag {
       })
       .on('end', () => { throw new Error(`tag ${tagToken.getText()} not closed`) })
       .start()
+    if (liquid.options.suppressBlankTagWhitespace && this.blank) {
+      this.branches.forEach(b => removeHTML(b.templates))
+      removeHTML(this.elseTemplates)
+    }
   }
 
   * render (ctx: Context, emitter: Emitter): Generator<unknown, unknown, unknown> {

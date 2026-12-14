@@ -122,6 +122,8 @@ It defaults to `false`. For example, when set to `true`, a blank string would ev
 
 **greedy**, **trimOutputLeft**, **trimOutputRight**, **trimTagLeft**, **trimTagRight** options are used to eliminate extra newlines and indents in templates around Liquid Constructs. See [Whitespace Control][wc] for details.
 
+**suppressBlankTagWhitespace** drops the whitespace-only text inside `if`, `unless`, `case` and `for` tags whose branches are all blank, like Shopify/liquid. Defaults to `false`. See [Whitespace Control][wc] for details.
+
 ## Delimiter
 
 **outputDelimiterLeft**, **outputDelimiterRight**, **tagDelimiterLeft**, **tagDelimiterRight** are used to customize the delimiters for LiquidJS [Tags and Filters][intro]. For example with `outputDelimiterLeft: <%=, outputDelimiterRight: %>` we are able to avoid conflicts with other languages:

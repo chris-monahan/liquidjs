@@ -46,6 +46,18 @@ Alternatively, LiquidJS provides these per engine options to enable whitespace c
 
 [LiquidJS][liquidjs] will **NOT** trim any whitespace by default, aka. above options all default to `false`. For details of these options, see the [options][options].
 
+## Blank Tags
+
+Shopify/liquid drops the whitespace inside an `if`, `unless`, `case` or `for` tag when every branch is blank: it holds only whitespace, `assign`, `capture`, comments, and blank `if`, `unless`, `case`, `for` or `liquid` tags. Set the `suppressBlankTagWhitespace` option to do the same:
+
+```liquid
+[{% if true %}
+  {% assign author = "harttle" %}
+{% endif %}]
+```
+
+Outputs `[]` with `suppressBlankTagWhitespace`, and `[\n  \n]` without. Only ASCII whitespace counts as blank, and text outside these tags is kept.
+
 ## Greedy Mode
 
 In greedy mode (enabled by the [greedy option][greedy]), all consecutive whitespace chars (including `\n`) will be trimmed. Greedy mode is enabled by default to be compliant with [shopify/liquid][shopify/liquid].
