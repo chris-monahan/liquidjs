@@ -1,0 +1,35 @@
+test/integration/liquid/suppress-blank-tag-whitespace-option.spec.ts
+  s_b5d81cbf77db97::t_4c68e5ab465a83 1-52
+docs/source/tutorials/options.md
+  s_b5d81cbf77db97::t_b60456c6ee8963 125-126
+docs/source/tutorials/whitespace-control.md
+  s_b5d81cbf77db97::t_2e021c0bf005f4 49-60
+src/liquid-options.ts
+  s_b5d81cbf77db97::t_9e8bcc452b3adc 76-77,182,216
+src/tags/case.ts
+  s_b5d81cbf77db97::t_a68166afe4db6b 1,56-59
+src/tags/for.ts
+  s_b5d81cbf77db97::t_2e441017409536 1,41-44
+src/tags/if.ts
+  s_b5d81cbf77db97::t_6722d84c62cede 1,35-38
+src/tags/unless.ts
+  s_b5d81cbf77db97::t_6bafa05ea6a519 1,43-46
+src/template/html.ts
+  s_b5d81cbf77db97::t_3584de84998876 20-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c83fa2a479b19548519959abf0abacf8207dfc65",
+  "prompts": {},
+  "sessions": {
+    "s_b5d81cbf77db97": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fbf50646-2462-4e6e-95d7-850d9fd4e608",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Christopher Monahan <17766780+chris-monahan@users.noreply.github.com>"
+    }
+  }
+}
