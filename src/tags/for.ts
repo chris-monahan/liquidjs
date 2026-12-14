@@ -1,4 +1,4 @@
-import { isBlank, Arguments } from '../template'
+import { isBlank, removeHTML, Arguments } from '../template'
 import { Hash, ValueToken, Liquid, Tag, evalToken, Emitter, TagToken, TopLevelToken, Context, Template, ParseStream, FilteredValueToken } from '..'
 import { assertEmpty, isValueToken, toEnumerable } from '../util'
 import { createScope } from '../context/scope'
@@ -41,6 +41,10 @@ export default class extends Tag {
       .on('end', () => { throw new Error(`tag ${token.getText()} not closed`) })
 
     stream.start()
+    if (liquid.options.suppressBlankTagWhitespace && this.blank) {
+      removeHTML(this.templates)
+      removeHTML(this.elseTemplates)
+    }
   }
   * render (ctx: Context, emitter: Emitter): Generator<unknown, void | string, Template[]> {
     const r = this.liquid.renderer

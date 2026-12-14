@@ -73,6 +73,8 @@ export interface LiquidOptions {
   preserveTimezones?: boolean;
   /** Whether `trim*Left`/`trim*Right` is greedy. When set to `true`, all consecutive blank characters including `\n` will be trimmed regardless of line breaks. Defaults to `true`. */
   greedy?: boolean;
+  /** Drop the whitespace-only text in `if`, `unless`, `case` and `for` tags whose branches are all blank (ASCII whitespace, `assign`, `capture` and comments), like Shopify/liquid. Defaults to `false`. */
+  suppressBlankTagWhitespace?: boolean;
   /** `fs` is used to override the default file-system module with a custom implementation. */
   fs?: FS;
   /** keyValue separator */
@@ -173,6 +175,7 @@ export interface NormalizedFullOptions extends NormalizedOptions {
   outputDelimiterRight: string;
   preserveTimezones: boolean;
   greedy: boolean;
+  suppressBlankTagWhitespace: boolean;
   globals: object;
   keepOutputType: boolean;
   operators: Operators;
@@ -204,6 +207,7 @@ export const defaultOptions: NormalizedFullOptions = {
   trimOutputRight: false,
   trimOutputLeft: false,
   greedy: true,
+  suppressBlankTagWhitespace: false,
   tagDelimiterLeft: '{%',
   tagDelimiterRight: '%}',
   outputDelimiterLeft: '{{',

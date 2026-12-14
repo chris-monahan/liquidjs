@@ -1,4 +1,4 @@
-import { isBlank, Arguments } from '../template'
+import { isBlank, removeHTML, Arguments } from '../template'
 import { ValueToken, Liquid, toValue, evalToken, Value, Emitter, TagToken, TopLevelToken, Context, Template, Tag, ParseStream, FilteredValueToken } from '..'
 import { Parser } from '../parser'
 import { equals } from '../render'
@@ -53,6 +53,10 @@ export default class extends Tag {
       })
 
     stream.start()
+    if (liquid.options.suppressBlankTagWhitespace && this.blank) {
+      this.branches.forEach(b => removeHTML(b.templates))
+      removeHTML(this.elseTemplates)
+    }
   }
 
   * render (ctx: Context, emitter: Emitter): Generator<unknown, void, unknown> {

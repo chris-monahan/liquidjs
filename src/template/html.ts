@@ -17,3 +17,9 @@ export class HTML extends TemplateImpl<HTMLToken> implements Template {
     emitter.write(this.str)
   }
 }
+
+export function removeHTML (templates: Template[] = []) {
+  for (let i = templates.length - 1; i >= 0; i--) {
+    if (templates[i] instanceof HTML) templates.splice(i, 1)
+  }
+}
